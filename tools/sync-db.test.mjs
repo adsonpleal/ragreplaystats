@@ -19,6 +19,7 @@ import { describe, expect, it } from "vitest";
 import {
   CLIENT_PLACEHOLDER_NAME,
   FOOD_STATUS_NAMES,
+  ITEM_NAME_FALLBACK,
   JOB_NAME_OVERRIDE,
   buildItems,
   buildJobs,
@@ -54,9 +55,19 @@ describe("buildItems", () => {
   });
 
   it("skips unnamed rows even when they carry a view", () => {
-    // ~640 /raw rows have no label; item 1174 is one that still has a view id.
+    // A third of /raw's rows have no label; item 1174 still has a view id.
     expect(items).not.toHaveProperty("556");
     expect(items).not.toHaveProperty("1174");
+  });
+
+  it("pins the names the client unlabelled, and only those", () => {
+    // 1001474 (VR_RING) is `name: null` in every language's /raw table since
+    // the 2026-12-10 patch; the fixture carries that row verbatim.
+    expect(items["1001474"]).toEqual({ name: ITEM_NAME_FALLBACK[1001474] });
+    // The pin is a fallback: a row /raw does name keeps the client's name.
+    expect(buildItems([{ id: 1001474, name: "Outro", slots: 0, view: 0 }])["1001474"]).toEqual({
+      name: "Outro",
+    });
   });
 });
 
