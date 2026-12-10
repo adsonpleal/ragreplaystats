@@ -4,6 +4,10 @@ All notable user-facing changes to RagnaRecap. Newest first.
 
 ## 2026-12-10
 
+- **4 itens novos ganharam nome nos replays**: as quatro **Pedras de Poder Mágico** — a de Topo, a de Meio, a de Baixo e a Dual.
+
+## 2026-12-10
+
 - **20 itens novos ganharam nome nos replays.** São os dez **Prêmios de Janeiro** da Roleta, duas poções de evento — a **Poção Umgolesoh** e a **Poção Total de Vida** — e oito visuais: a **Capa Angelical**, os **Brincos de Poring Azul**, o **Cachecol do Eremes (Azul)**, a **Máscara de Zumbi**, a **Gravata-Paletó**, a **Peruca de Miyabi (Rosa)**, a **Peruca Duas Cores** e as **Asas Esvoaçantes das Trevas** — todos os oito também aparecem no personagem equipado.
 - **Um nome de item foi atualizado** para acompanhar o último patch do cliente: o Laçarote Gigantesco passou a ser o **[Visual] Laçarote Vermelho**.
 
