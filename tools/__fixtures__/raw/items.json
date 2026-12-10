@@ -64,5 +64,16 @@
     "view": 49,
     "equipSlots": [],
     "costume": false
+  },
+  {
+    "id": 1001474,
+    "name": null,
+    "slots": 0,
+    "aegisName": "VR_RING",
+    "resourceName": "VR_RING",
+    "description": "",
+    "view": 0,
+    "equipSlots": [],
+    "costume": false
   }
 ]

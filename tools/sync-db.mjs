@@ -11,8 +11,9 @@
 // install, no GRF, no bytecode walking here anymore.
 //
 // Everything opinionated stays on this side, which is the point of the split:
-// the `[N]` slot suffix, FOOD_STATUS_NAMES, PLAYER_JT_IDS and JOB_NAME_OVERRIDE
-// are RagnaRecap's own curation and must not leak upstream.
+// the `[N]` slot suffix, ITEM_NAME_FALLBACK, FOOD_STATUS_NAMES, PLAYER_JT_IDS
+// and JOB_NAME_OVERRIDE are RagnaRecap's own curation and must not leak
+// upstream.
 //
 // The /raw shapes (compact JSON arrays, sorted by id):
 //   items.json     { id, name, slots, aegisName, resourceName, description,
@@ -134,6 +135,24 @@ export const JOB_NAME_OVERRIDE = {
   JT_SHIRANUI: "Shiranui",
 };
 
+// Item names the client stopped labelling, keyed by item id. Applied ONLY where
+// /raw carries no name at all — a fallback, never an override, exactly like
+// PLAYER_JT_IDS.
+//
+// The 2026-12-10 client patch dropped 1001474 (VR_RING) and 1001549 (S_Badge)
+// from the item name tables in every language: items.json, items_en.json and
+// items_es.json all came back with `name: null` for them, after naming them in
+// every sync since June. Nothing else in that run regressed — the named-row
+// count went up by 235 — so this is the client's own table shrinking rather
+// than a broken extraction, but a label the app has shown for six months
+// should not turn back into `item#1001474` in a replay that saw the item, so
+// the two pt-BR names stay pinned here. Drop an entry once /raw names it again
+// (findRegressions() cannot see that, since the pin keeps the name present).
+export const ITEM_NAME_FALLBACK = {
+  1001474: "Anel",
+  1001549: "Emblema Sonic",
+};
+
 // The client's own printf placeholder. A /raw `name` that is exactly this is the
 // client saying "substitute a runtime value here", not a label — see
 // FOOD_STATUS_NAMES — and must never be written out as a name we display.
@@ -164,15 +183,18 @@ export const FOOD_STATUS_NAMES = {
 // no matter what order we insert them in.
 // ---------------------------------------------------------------------------
 
-// item.json — { "<id>": { name, view? } }. Unnamed rows are skipped: ~640 items
-// carry a `view` but no label, and the app has nothing to show for them.
+// item.json — { "<id>": { name, view? } }. Unnamed rows are skipped: a third of
+// /raw's rows carry a `view` but no label, and the app has nothing to show for
+// them. The two ids in ITEM_NAME_FALLBACK are the exception.
 export function buildItems(items) {
   const out = {};
   for (const it of items) {
-    if (!it.name) continue;
+    // ITEM_NAME_FALLBACK only speaks for a row /raw leaves unnamed.
+    const name = it.name || ITEM_NAME_FALLBACK[it.id];
+    if (!name) continue;
     // Slotted gear is displayed with its slot count, like the client ("Faca" →
     // "Faca [3]"). /raw keeps `name` bare so consumers can format it freely.
-    const rec = { name: it.slots > 0 ? `${it.name} [${it.slots}]` : it.name };
+    const rec = { name: it.slots > 0 ? `${name} [${it.slots}]` : name };
     // `view` is the client's ClassNum — the sprite id the character viewer needs
     // for headgears/costumes/garments/weapons. Kept only when set.
     //
@@ -388,7 +410,8 @@ async function main(argv) {
         }
         console.error(
           "  Fix it upstream in ragassets, or pin the names here " +
-            "(JOB_NAME_OVERRIDE / FOOD_STATUS_NAMES). Pass --allow-name-loss to " +
+            "(ITEM_NAME_FALLBACK / JOB_NAME_OVERRIDE / FOOD_STATUS_NAMES). Pass " +
+            "--allow-name-loss to " +
             "write anyway.",
         );
         if (!args.allowNameLoss) process.exit(1);
