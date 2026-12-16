@@ -30,7 +30,8 @@ function RecentRow({ item, onOpen }: { item: ReplayListItem; onOpen: () => void 
     },
   ];
   return (
-    <button type="button" className="recent-replays-row" onClick={onOpen}>
+    // `data-lt` names the click for analytics, which would otherwise send the player's name.
+    <button type="button" className="recent-replays-row" data-lt="Abrir replay recente" onClick={onOpen}>
       {cells.map((c, i) => (
         <div key={i}>
           <span className="recent-replays-cell-label">{c.label}</span>

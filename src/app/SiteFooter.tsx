@@ -21,6 +21,10 @@ export function SiteFooter() {
         <a href="https://github.com/adsonpleal/ragreplaystats" target="_blank" rel="noopener">
           GitHub
         </a>
+        .{" "}
+        <a href="https://latam-tools.com.br/privacidade" target="_blank" rel="noopener">
+          Privacidade e cookies
+        </a>
         .
       </p>
     </footer>
