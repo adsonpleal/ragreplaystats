@@ -2,6 +2,10 @@
 
 All notable user-facing changes to RagnaRecap. Newest first.
 
+## 2026-12-16
+
+- **Novo aviso de cookies.** Com o seu aceite, o site registra como é usado e os erros que acontecem, para que sejam corrigidos mais rápido. O conteúdo dos replays não entra nisso. Dá para recusar, e para mudar de ideia em **Privacidade e cookies**, no rodapé.
+
 ## 2026-12-10
 
 - **4 itens novos ganharam nome nos replays**: as quatro **Pedras de Poder Mágico** — a de Topo, a de Meio, a de Baixo e a Dual.

@@ -1928,3 +1928,39 @@ td.num, th.num {
   white-space: nowrap;
   z-index: 12;
 }
+
+/* The cookie notice. Its words and behaviour come from lt.js, shared by every
+   latam-tools site; this dresses it in this one's: the card of .recent-replays
+   and the button of .export-btn. Both answers get the same button, because
+   refusing has to be as easy to see as accepting. */
+lt-consent::part(box) {
+  max-width: 34rem;
+  padding: 1rem 1.25rem;
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+  color: var(--fg);
+  font-size: 0.9rem;
+}
+
+lt-consent::part(link) {
+  color: var(--accent);
+}
+
+lt-consent::part(button) {
+  min-height: 0;
+  padding: 0.5rem 0.9rem;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--fg);
+  font-size: 0.85rem;
+  font-weight: 400;
+}
+
+lt-consent::part(button):hover {
+  background: transparent;
+  border-color: var(--accent);
+  color: var(--accent);
+}
