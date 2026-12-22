@@ -2,6 +2,11 @@
 
 All notable user-facing changes to RagnaRecap. Newest first.
 
+## 2026-12-21
+
+- **62 itens novos ganharam nome nos replays.** Entraram os conjuntos **Magistral dos Dragões** e **Magistral dos Inquisidores** (malha, greva, brinco e colar); a linha **Ambivalente** Executora, Falcoeira e Harmônica, com as coroas, as botas e as Essências Celestial e Infernal de cada uma; as armas **Asa Celestial**, **Submetralhadora Celestial**, **Estripador Infernal** e **Escopeta Infernal**; nove **Almas** (Alada, Dilacerada, Massacrada, Colérica, Inquisidora, Julgadora, Exterminadora, Técnica e Draconiana); e os equipamentos **Luz Divina**, **Cauda de Tartaruga**, **Coroa de Gemas** e **Casaco de Wolfchev**. Nas caixas, vieram os **Artefatos Ovais Réveillon** com a bolsa, as arcas e os combos de refino, os três **Baús Abençoados**, as cinco caixas de dezembro (Batalha, Consumíveis, Turbinada e Caçada) e os pacotes de **Pedra Visual XX** e **Mega IV**.
+- **26 nomes de itens foram atualizados** para acompanhar o último patch do cliente. As Máscaras e os Cachecóis Dínamo viraram **Máscara de Apoio** e **Cachecol de Apoio**, e as caixas e manuais da mesma linha acompanharam: **Armadura de Apoio Selecionável**, **[Apoio] Grimório de Combate** e **[Apoio] Tomo de Batalha**. Os Saltadores de Níveis e o Ticket de Evolução de cinco faixas passaram a ser **Cupom de Nível**. Dois pacotes diferentes de Pedra Visual diziam XVII: o mais novo deles agora é o **XVIII**, e o que dizia XVIII passou a ser o **XIX**. Três visuais também mudaram: **[Visual] Capuz de Gatinho Preto**, **[Visual] Touca Felina Preta** (antes Gato Lunar Preto para Iniciantes) e **[Visual] Gorro de Leopardo**, que ganhou o prefixo.
+
 ## 2026-12-16
 
 - **Novo aviso de cookies.** Com o seu aceite, o site registra como é usado e os erros que acontecem, para que sejam corrigidos mais rápido. O conteúdo dos replays não entra nisso. Dá para recusar, e para mudar de ideia em **Privacidade e cookies**, no rodapé.
