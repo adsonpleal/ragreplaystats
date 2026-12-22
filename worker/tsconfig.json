@@ -10,5 +10,10 @@
     "noEmit": true,
     "isolatedModules": true
   },
-  "include": ["./**/*.ts", "../shared/**/*.ts"]
+  "include": ["./**/*.ts", "../shared/**/*.ts"],
+  // The Worker's own tests run under vitest, which brings its own globals and
+  // Node builtins; this project declares only @cloudflare/workers-types, so
+  // typechecking them here would fail on `describe` rather than on anything
+  // real. They are checked the same way tools/*.test.ts is: by running.
+  "exclude": ["./**/*.test.ts"]
 }

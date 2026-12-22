@@ -208,6 +208,48 @@ async function handleUpload(request: Request, env: Env): Promise<Response> {
   return json({ id });
 }
 
+/** Replay ids currently withheld by moderation — see `hidden_replays`. */
+const HIDDEN_REPLAY_IDS =
+  "(SELECT replay_id FROM hidden_replays WHERE restored_at IS NULL)";
+
+/**
+ * The two halves of the list, optionally with the moderation filter.
+ *
+ * Both halves exclude hidden ids. Excluding the summaries is what removes the
+ * replay; the clause on `mvp_records` is belt and braces, since today the JS
+ * join in handleList already drops a record whose replay isn't listed. It earns
+ * its place by keeping "hidden means never selected" a property of the query
+ * instead of an emergent property of the join — a future handler that emits
+ * records on their own (the server-side /api/leaderboard schema.sql
+ * anticipates) then cannot publish them by accident.
+ */
+function listQueries(env: Env, moderated: boolean) {
+  const replays = moderated ? `WHERE id NOT IN ${HIDDEN_REPLAY_IDS}` : "";
+  const records = moderated ? `WHERE replay_id NOT IN ${HIDDEN_REPLAY_IDS}` : "";
+  return Promise.all([
+    env.DB.prepare(
+      `SELECT id, file_name, uploaded_at, recorded_at, player, map, duration_ms,
+              total_damage, avg_dps, damage_events, kills, entities_seen,
+              handled_packets, packet_count, byte_size
+         FROM replays
+        ${replays}
+        ORDER BY uploaded_at DESC, id DESC`,
+    ).all<Record<string, unknown>>(),
+    env.DB.prepare(
+      `SELECT replay_id, view, name, player_aid, player_name, class,
+              total_damage, highest_hit, combat_span_ms, dps
+         FROM mvp_records
+        ${records}`,
+    ).all<Record<string, unknown>>(),
+  ]);
+}
+
+/** True for the one failure we answer by serving the list anyway. */
+function hiddenTableMissing(err: unknown): boolean {
+  const message = err instanceof Error ? err.message : String(err);
+  return message.includes("no such table") && message.includes("hidden_replays");
+}
+
 /**
  * GET /api/replays — every summary, newest first, with its MVP records nested
  * so the response is drop-in compatible with what listRecentReplays() returned.
@@ -217,20 +259,20 @@ async function handleUpload(request: Request, env: Env): Promise<Response> {
  * rows read.
  */
 async function handleList(env: Env): Promise<Response> {
-  const [replays, records] = await Promise.all([
-    env.DB.prepare(
-      `SELECT id, file_name, uploaded_at, recorded_at, player, map, duration_ms,
-              total_damage, avg_dps, damage_events, kills, entities_seen,
-              handled_packets, packet_count, byte_size
-         FROM replays
-        ORDER BY uploaded_at DESC, id DESC`,
-    ).all<Record<string, unknown>>(),
-    env.DB.prepare(
-      `SELECT replay_id, view, name, player_aid, player_name, class,
-              total_damage, highest_hit, combat_span_ms, dps
-         FROM mvp_records`,
-    ).all<Record<string, unknown>>(),
-  ]);
+  let replays, records;
+  try {
+    [replays, records] = await listQueries(env, true);
+  } catch (err) {
+    // A deploy can reach production before `wrangler d1 execute --file=schema.sql`
+    // does, and a query against a table that isn't there takes the whole list
+    // down — the homepage and the leaderboard both render from this response.
+    // Degrading here is not a loss of moderation: with no table there are no
+    // hides to honour. It is logged because the opposite reading (someone
+    // dropped the table to unhide a replay) would look identical from outside.
+    if (!hiddenTableMissing(err)) throw err;
+    console.error("hidden_replays is missing — listing unfiltered; apply schema.sql", err);
+    [replays, records] = await listQueries(env, false);
+  }
 
   const byReplay = new Map<string, MvpRecord[]>();
   for (const r of records.results ?? []) {
@@ -288,7 +330,15 @@ async function handleList(env: Env): Promise<Response> {
   );
 }
 
-/** GET /api/replays/:id — the raw .rrf bytes, straight from R2. */
+/**
+ * GET /api/replays/:id — the raw .rrf bytes, straight from R2.
+ *
+ * Deliberately NOT filtered by `hidden_replays`: moderation takes an upload out
+ * of the lists that advertise it, and a share link somebody already holds is a
+ * different thing from a leaderboard row. Making the bytes unreachable is a
+ * takedown — `wrangler r2 object delete` plus a D1 delete — and that one is not
+ * reversible, so it stays a manual decision rather than a side effect of hiding.
+ */
 async function handleBytes(id: string, env: Env): Promise<Response> {
   const obj = await env.REPLAYS.get(`${id}.rrf`);
   if (!obj) return bad("Replay não encontrado.", 404);

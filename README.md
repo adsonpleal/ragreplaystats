@@ -159,7 +159,7 @@ npm run deploy
 |-------|---------------|
 | Workers static assets (`dist/`) | The whole site. Free and unlimited — this is why hosting left Firebase. |
 | `worker/index.ts` | The `/api/*` routes, and nothing else. |
-| D1 `ragnarecap` | Replay metadata + MVP records (`schema.sql`). |
+| D1 `ragnarecap` | Replay metadata, MVP records and the moderation list (`schema.sql`). |
 | R2 `ragnarecap-replays` | The `.rrf` bytes, keyed `<id>.rrf`. Egress is free. |
 
 There is **one** Worker and it runs on **one** prefix, named by `run_worker_first: ["/api/*"]` in `wrangler.jsonc`. The array form matters: the boolean `true` puts every request on the Worker, and on the free plan a 429 once the daily request budget is spent means the homepage stops loading. Everything not listed stays a free static asset.
@@ -167,6 +167,33 @@ There is **one** Worker and it runs on **one** prefix, named by `run_worker_firs
 **Cache policy lives in `public/_headers`**, which Vite copies to the build root. Read the comment at the top before touching it: Cloudflare applies **every** matching rule and comma-joins repeated headers, so patterns must stay mutually exclusive and there must never be a `/*` catch-all. `tools/cache-headers.test.ts` holds the line, including an overlap check against a real build. No deploy needs a cache purge — everything heavy is content-hashed, so a new build means new URLs.
 
 **Asset URLs are absolute** (`base: "/"` in `vite.config.ts`, and `/db` in `src/db/manifest.ts`). Relative URLs are not safe here: Workers assets 307s `/leaderboard` to `/leaderboard/`, from which `./assets/index-<hash>.js` resolves to `/leaderboard/assets/…`, misses, and gets answered by the SPA fallback with HTML — the browser then tries to execute HTML as a module and the app never boots. Firebase Hosting masked this with `trailingSlash: false`.
+
+### Taking a replay off the public lists
+
+Uploads are anonymous and unverified, so sooner or later one of them is a fabricated `.rrf` sitting at the top of a boss leaderboard. One row in the `hidden_replays` table withholds a replay from `GET /api/replays` — the only query behind both "Replays recentes" and the MVP leaderboard — which removes every leaderboard entry that upload produced. The table ships in `schema.sql`, whose statements are all `IF NOT EXISTS`, so creating it is just re-applying the file:
+
+```bash
+wrangler d1 execute ragnarecap --remote --file=schema.sql
+```
+
+Run that **before** deploying a Worker that reads the table. `handleList` degrades to an unfiltered list rather than 500ing the homepage if the table isn't there yet, but nothing can be hidden until it is.
+
+Then, per replay:
+
+```bash
+node tools/hide-replay.mjs <replayId> --reason "<why>" --by <who>
+node tools/hide-replay.mjs <replayId> --restore                    # put it back
+node tools/hide-replay.mjs <replayId> --reason "<why>" --dry-run   # just print the SQL
+```
+
+Four things worth knowing about it:
+
+- **It is reversible.** `--restore` dates the reversal instead of deleting the row, so who hid the replay and why survive the undo. A replay hidden by mistake comes back with one command. The row holds the current cycle, not a history: hiding again after a restore overwrites the earlier reason.
+- **Nothing is deleted.** The `.rrf` stays in R2 and a share link somebody already has keeps working. Making the bytes unreachable is a takedown (`wrangler r2 object delete` plus a D1 delete) and is *not* reversible, which is why hiding doesn't do it for you.
+- **It is not reachable over HTTP.** `worker/index.ts` has no route that writes that table — the upload route only inserts into `replays` / `mvp_records` — so no request to the site can hide or unhide anything. The script's only privilege is a D1 write, i.e. Cloudflare credentials for the `ragnarecap` database, the same key that deploys the site. The guard is the Worker's own code, not the binding: a PR preview runs *its* branch's Worker against the production database (see below), so a route added there would be live on that preview URL.
+- **Give it ~5 minutes.** The list response is edge-cached (`s-maxage=300`) and an open tab holds its own copy for `STALE_MS` (5 min, `src/replay-summaries.ts`), so a tab left open can lag by up to ten. Nothing to purge — reload rather than read an unchanged leaderboard as a failed hide.
+
+A hide is per replay id, and a re-upload of the same file gets a new id — so a determined uploader can put the entry back and the hide has to be repeated. That is the honest limit of moderating anonymous uploads with no accounts behind them.
 
 ### Previews on pull requests
 

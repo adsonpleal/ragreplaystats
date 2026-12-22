@@ -16,6 +16,7 @@ export default defineConfig({
     include: [
       "tools/**/*.test.mjs",
       "tools/**/*.test.ts",
+      "worker/**/*.test.ts",
       "src/aggregate/**/*.test.ts",
       "src/features/**/*.test.ts",
       "src/sim/**/*.test.ts",
